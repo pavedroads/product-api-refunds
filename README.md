@@ -4,16 +4,9 @@ Gives a customer their money back. The app belongs to the team Checkout of Paved
 
 A café presses "give back" in merchant-app. `api` looks whether that is allowed, writes it down and says yes. Then `sender` asks the card processor for the money and tells the ledger. Some seconds later the card processor says how it went.
 
-```mermaid
-flowchart LR
-  merchant-app -- ask, read --> api
-  api -- read --> payments
-  api -- refund-asked --> sender
-  sender -- read --> payments
-  sender --> card-processor
-  sender -- write --> ledger
-  card-processor -- signed reply --> api
-```
+![The app merchant-app asks refunds to give money back, and the component api checks the payment and writes the refund down. Then the component sender asks the card processor to pay it back, and tells the ledger. Only a signed call from the card processor says how the refund ended.](docs/drawings/refunds.png)
+
+*Its source is [refunds.drawio](docs/drawings/refunds.drawio), and [this is how to change it](https://pavedroads.github.io/company-handbook/do/change-a-drawing/).*
 
 ## Who may call it
 
