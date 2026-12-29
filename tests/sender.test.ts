@@ -91,6 +91,10 @@ test('A door is closed for a while', async () => {
       await assert.rejects(take({ refund }), waits, `${no}`)
       assert.equal(await stateOf(refund), 'asked')
     }
+    say(403)          // the network says no in plain words, and the app was never asked
+    for (const { answer } of app.lines) answer.words = 'Access denied\r\n'
+    await assert.rejects(take({ refund }), waits, 'Access denied')
+    for (const { answer } of app.lines) delete answer.words
     say(400)          // this one is about the refund, so it must not hold up the others
     await assert.rejects(take({ refund }), error => !(error instanceof NoAnswer))
     say(good)

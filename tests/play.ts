@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { json } from 'node:stream/consumers'
 
-type Line = { method: string; path: string; answer: { status: number; body?: unknown } }
+type Line = { method: string; path: string; answer: { status: number; body?: unknown; words?: string } }
 type Asked = { what: string; key?: string; secret?: string; body: any }
 
 /** `lines` can be changed during a test, and the first one that fits wins. `asked` is every call that came. */
@@ -15,7 +15,7 @@ export async function play(t: { after: (work: () => void) => void }, name: strin
     const body = request.method === 'POST' ? await json(request) : undefined
     asked.push({ what: `${request.method} ${request.url}`, key: request.headers['idempotency-key'] as string, secret: request.headers.authorization, body })
     const { answer } = lines.find(({ method, path }) => method === request.method && new RegExp(`^${path.replace(/\{\w+\}/g, '[^/]+')}$`).test(request.url!))!
-    reply.writeHead(answer.status, { 'content-type': 'application/json' }).end(JSON.stringify(answer.body))
+    reply.writeHead(answer.status, { 'content-type': answer.words ? 'text/plain' : 'application/json' }).end(answer.words ?? JSON.stringify(answer.body))          // `words`: the network says no, and never asks the app
   }).listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(() => { server.close(); server.closeAllConnections() })

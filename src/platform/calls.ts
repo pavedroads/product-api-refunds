@@ -41,6 +41,11 @@ export async function call(name: string, what: string, { body, key, within = 200
       throw new NoAnswer(`${name} gave no answer within ${within} ms.`, name)
     }
     if (answer.status >= 500) throw new NoAnswer(`${name} says ${answer.status}.`, name, answer.status)
-    return { status: answer.status, body: text ? JSON.parse(text) : undefined }
+    try {
+      return { status: answer.status, body: text ? JSON.parse(text) : undefined }
+    } catch {
+      // A no in plain words comes from the wall around the other side, such as "Access denied". It was never asked, so asking again later may help.
+      throw new NoAnswer(`${name} says ${answer.status}, and not as JSON.`, name, answer.ok ? answer.status : undefined)
+    }
   })
 }

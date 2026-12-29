@@ -45,7 +45,7 @@ While payments, the ledger or the card processor gives no answer, or does not le
 
 #### Scenario: A door is closed for a while
 
-- **WHEN** one of the three does not know our pass or our key, and later it does
+- **WHEN** one of the three does not know our pass or our key, or the network says "Access denied" before it is asked, and later the door opens
 - **THEN** the refund waits, however long it takes, and goes on with the same key
 - **AND** a no to this refund alone does not hold up the others: it comes five times, and is put aside
 
