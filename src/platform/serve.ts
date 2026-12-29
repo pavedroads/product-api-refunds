@@ -76,7 +76,7 @@ export async function serve(routes: Record<string, Route>, { port, who, agentOf,
     }, request.headers.traceparent as string | undefined)
   })
 
-  // The proxies in front close a quiet connection after an hour. If we did it first, a call could arrive at a closing one and be lost.
+  // The proxies in front close a quiet connection after an hour at the latest. If we did it first, a call could arrive at a closing one and be lost.
   server.keepAliveTimeout = 65 * 60_000
   // On a laptop pave says 127.0.0.1 here, so nobody else in a café reaches the app. In a cluster the wall around the app does that.
   server.listen(Number(port), process.env.LISTEN_ON)
