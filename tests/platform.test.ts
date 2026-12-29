@@ -4,6 +4,7 @@ import { generateKeyPairSync, sign } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { callerOf, mayDo, openByMistake, Refused, whoCalls } from '../src/platform/callers.ts'
+import { CONNECTIONS } from '../src/platform/database.ts'
 import { print } from '../src/platform/lines.ts'
 import { setting } from '../src/platform/settings.ts'
 
@@ -18,6 +19,11 @@ test('a line hides every field that could be about a person', t => {
 
 test('a setting that is missing stops the program and says where to write it', () => {
   assert.throws(() => setting('NOBODY_WROTE_THIS'), /NOBODY_WROTE_THIS is missing. Write it in app.yaml/)
+})
+
+test('during a release two versions with all their copies have enough connections to the database', () => {
+  const copies = [...readFileSync('app.yaml', 'utf8').matchAll(/copies: (\d+)/g)].map(([, n]) => Number(n))
+  assert.ok(2 * Math.max(2, ...copies) * CONNECTIONS <= 20, 'a component may hold 20 connections: take a smaller number in src/platform/database.ts')
 })
 
 test('each step in tables/ suits the version before it', () => {

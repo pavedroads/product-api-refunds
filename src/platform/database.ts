@@ -9,13 +9,14 @@ import { beforeStop } from './stop.ts'
 import { trace } from './traces.ts'
 
 export type Query = (sql: string, values?: unknown[]) => Promise<Record<string, any>[]>
+/** So many connections one copy opens at most. A component may hold 20. In production three copies run, and during a release three more of the other version. */
+export const CONNECTIONS = 3
 let pool: pg.Pool | undefined
 
 function open(): pg.Pool {
   if (pool) return pool
   if (!process.env.DB_URL) throw new Error('This component has no database. Write `uses: [db]` at it in app.yaml, and `db` under resources.')
-  // A component may hold 20 connections. During a release two versions with two copies each share them, so one copy takes 5.
-  pool = new pg.Pool({ connectionString: process.env.DB_URL, max: 5, connectionTimeoutMillis: 5000 })
+  pool = new pg.Pool({ connectionString: process.env.DB_URL, max: CONNECTIONS, connectionTimeoutMillis: 5000 })
   pool.on('connect', connection => connection.on('error', () => {}))        // the query that was under way says it
   pool.on('error', () => print('the database closed a connection'))
   beforeStop(closeDatabase)

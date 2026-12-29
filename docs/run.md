@@ -40,4 +40,4 @@ pave secret set refunds/CARD_PROCESSOR_KEY --env staging --component api
 pave secret set refunds/CARD_PROCESSOR_KEY --env staging --component sender
 ```
 
-Development and production need one too, each place its own. Neither component starts before its key is there.
+Development and production need one too, each environment its own. Neither component starts before its key is there.
